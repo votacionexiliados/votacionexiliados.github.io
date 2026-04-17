@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#100126" />
+  <title>Exiliados Cup — Votación</title>
+  <style>
+    :root{
+      --bg:#100126;
+      --bg-2:#180136;
+      --panel:rgba(255,255,255,.06);
+      --panel-2:rgba(255,255,255,.04);
+      --border:rgba(255,255,255,.1);
+      --text:#fff;
+      --muted:rgba(255,255,255,.68);
+      --muted-2:rgba(255,255,255,.42);
+      --c1:#B016F2;
+      --c2:#ff00f2;
+      --c3:#100126;
+      --c4:#C709EE;
+      --c5:#C10DEF;
+      --success:#d86cff;
+      --shadow:0 24px 70px rgba(0,0,0,.38);
+      --radius-xl:28px;
+      --radius-lg:22px;
+      --radius-md:16px;
+      --tap:56px;
+      --font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      --maxw:460px;
+      --ease:220ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  color:var(--text);
+  font-family:var(--font);
+  background:
+    radial-gradient(circle at 50% 100%, rgba(255,70,190,.16), transparent 34%),
+    radial-gradient(circle at 20% 100%, rgba(193,13,239,.14), transparent 30%),
+    radial-gradient(circle at 80% 100%, rgba(255,120,220,.12), transparent 30%),
+    linear-gradient(180deg, #05010a 0%, #0d0118 38%, #18012d 72%, #22013a 100%);
+}
+    body{min-height:100vh;overflow-x:hidden}
+    button,input,select{font:inherit}
+    .app{min-height:100vh;position:relative;overflow-x:hidden}
+    .backglow{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+
+.backglow::before,
+.backglow::after{
+  content:"";
+  position:absolute;
+  left:-10%;
+  bottom:-8%;
+  width:120%;
+  height:65%;
+  pointer-events:none;
+  mix-blend-mode:screen;
+}
+
+.backglow::before{
+  background:
+    radial-gradient(120px 220px at 8% 100%, rgba(255,120,220,.30), transparent 62%),
+    radial-gradient(140px 280px at 18% 100%, rgba(255,70,190,.38), transparent 64%),
+    radial-gradient(110px 240px at 30% 100%, rgba(193,13,239,.34), transparent 62%),
+    radial-gradient(150px 320px at 42% 100%, rgba(255,100,210,.42), transparent 64%),
+    radial-gradient(120px 250px at 55% 100%, rgba(255,140,230,.30), transparent 62%),
+    radial-gradient(150px 300px at 70% 100%, rgba(193,13,239,.38), transparent 64%),
+    radial-gradient(130px 260px at 84% 100%, rgba(255,90,200,.34), transparent 62%);
+  filter:blur(22px);
+  opacity:1;
+filter:blur(12px);
+  animation:fireFloatA 5s ease-in-out infinite alternate;
+}
+
+.backglow::after{
+  background:
+    radial-gradient(90px 180px at 12% 100%, rgba(255,180,235,.18), transparent 60%),
+    radial-gradient(110px 210px at 28% 100%, rgba(255,150,230,.22), transparent 60%),
+    radial-gradient(100px 190px at 48% 100%, rgba(255,170,240,.18), transparent 60%),
+    radial-gradient(110px 220px at 68% 100%, rgba(255,140,230,.20), transparent 60%),
+    radial-gradient(100px 180px at 86% 100%, rgba(255,170,235,.16), transparent 60%);
+  filter:blur(38px);
+  opacity:.75;
+  animation:fireFloatB 7s ease-in-out infinite alternate;
+}
+
+@keyframes fireFloatA{
+  0%{
+    transform:translateY(0) scaleY(1) scaleX(1);
+  }
+  100%{
+    transform:translateY(-26px) scaleY(1.12) scaleX(1.03);
+  }
+}
+
+@keyframes fireFloatB{
+  0%{
+    transform:translateY(0) scale(1);
+  }
+  100%{
+    transform:translateY(-40px) scale(1.06);
+  }
+}
+    .screen{display:none;min-height:100vh;position:relative;z-index:1}
+    .screen.active{display:block;animation:fadeIn .26s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+    @keyframes morphIn{from{opacity:0;transform:translateY(8px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+    @keyframes pulseGlow{
+      0%,100%{box-shadow:0 0 0 rgba(193,13,239,0),0 0 0 rgba(176,22,242,0)}
+      50%{box-shadow:0 0 36px rgba(193,13,239,.28),0 0 68px rgba(176,22,242,.18)}
+    }
+
+    .container{
+      width:100%;max-width:var(--maxw);margin:0 auto;padding:16px 14px 40px;position:relative;z-index:1;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border:1px solid var(--border);
+      border-radius:var(--radius-xl);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(14px);
+    }
+
+    .btn{
+      appearance:none;border:0;outline:none;cursor:pointer;
+      min-height:var(--tap);padding:0 16px;border-radius:18px;
+      color:#fff;font-weight:900;transition:transform .12s ease,opacity var(--ease),filter var(--ease),background var(--ease),border-color var(--ease),box-shadow var(--ease);
+      user-select:none;
+    }
+    .btn:hover:not(:disabled){filter:brightness(1.04)}
+    .btn:active:not(:disabled){transform:scale(.985)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--c1),var(--c5));
+      box-shadow:0 14px 34px rgba(193,13,239,.28);
+    }
+    .btn-secondary{
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .btn-danger{
+      background:linear-gradient(135deg,#6d0000,#bb0000);
+      box-shadow:0 10px 24px rgba(176,22,121,.18);
+    }
+
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 12px;border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+      color:#fff;font-size:12px;font-weight:800;line-height:1;
+    }
+    .badge{
+      display:inline-flex;align-items:center;
+      padding:7px 10px;border-radius:999px;
+      background:rgba(193,13,239,.18);
+      border:1px solid rgba(193,13,239,.26);
+      color:#f5d7ff;font-size:12px;font-weight:900;
+    }
+
+    .muted{color:var(--muted)}
+    .muted-2{color:var(--muted-2)}
+
+    .stats-chip{
+      position:fixed;top:12px;right:12px;z-index:6;
+      border-radius:18px;padding:10px 12px;
+      background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);
+      backdrop-filter:blur(12px);font-size:12px;color:var(--muted);line-height:1.5;text-align:right;
+    }
+
+    .home-wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding-top:30px;
+      padding-bottom:30px;
+    }
+    .home-card{
+      width:100%;
+      max-width:960px;
+      padding:28px;
+      animation:popIn .34s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .home-card::before{
+      content:"";
+      position:absolute;
+      inset:-100px auto auto 50%;
+      transform:translateX(-50%);
+      width:360px;height:360px;border-radius:999px;
+      background:radial-gradient(circle, rgba(193,13,239,.18), transparent 68%);
+      filter:blur(28px);
+      pointer-events:none;
+    }
+
+    .brand{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+      z-index:1;
+    }
+    .brand-logo{
+      width:118px;height:118px;object-fit:contain;
+      filter:drop-shadow(0 0 18px rgba(193,13,239,.24)) drop-shadow(0 8px 28px rgba(0,0,0,.28));
+    }
+
+    .title{
+      margin:2px 0 6px;text-align:center;
+      font-size:34px;line-height:.96;letter-spacing:-.045em;font-weight:950;
+      position:relative;z-index:1;
+    }
+    .subtitle{
+      margin:0 0 18px;text-align:center;font-size:14px;line-height:1.55;color:var(--muted);
+      position:relative;z-index:1;
+    }
+
+    .battle-preview{
+      position:relative;
+      z-index:1;
+      margin:0 auto 22px;
+      max-width:620px;
+      padding:18px 18px 16px;
+      border-radius:24px;
+      border:1px solid rgba(255,255,255,.08);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03)),
+        radial-gradient(circle at top, rgba(193,13,239,.12), transparent 58%);
+      text-align:center;
+    }
+    .preview-kicker{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      color:#eeb4ff;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+    .preview-battle{
+      font-size:32px;
+      line-height:.95;
+      letter-spacing:-.05em;
+      font-weight:950;
+      margin:0;
+      word-break:break-word;
+    }
+    .preview-battle .vs{
+      color:#f09fff;
+    }
+    .preview-meta{
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .home-form{
+      position:relative;
+      z-index:1;
+      max-width:900px;
+      margin:0 auto;
+      padding:18px;
+      border-radius:24px;
+      border:1px solid rgba(255,255,255,.07);
+      background:rgba(0,0,0,.12);
+      backdrop-filter:blur(10px);
+    }
+
+    .field{margin-bottom:14px}
+    .label{
+      display:block;
+      margin-bottom:8px;
+      font-size:12px;
+      color:rgba(255,255,255,.72);
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+    .input{
+      width:100%;
+      height:50px;
+      padding:0 16px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.06);
+      color:#fff;
+      outline:none;
+      transition:border-color var(--ease),box-shadow var(--ease),background var(--ease),transform var(--ease);
+    }
+    .input::placeholder{color:rgba(255,255,255,.34)}
+    .input:hover{
+      background:rgba(255,255,255,.08);
+    }
+    .input:focus{
+      border-color:rgba(193,13,239,.52);
+      box-shadow:0 0 0 4px rgba(193,13,239,.10);
+      background:rgba(255,255,255,.09);
+    }
+
+    select.input{
+      appearance:none;
+      -webkit-appearance:none;
+      -moz-appearance:none;
+      width:100%;
+      height:56px;
+      padding:0 52px 0 18px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      color:#fff;
+      outline:none;
+      cursor:pointer;
+      transition:
+        border-color var(--ease),
+        box-shadow var(--ease),
+        background var(--ease),
+        transform var(--ease);
+      backdrop-filter:blur(10px);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(255,255,255,.78) 50%),
+        linear-gradient(135deg, rgba(255,255,255,.78) 50%, transparent 50%),
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      background-position:
+        calc(100% - 20px) calc(50% - 3px),
+        calc(100% - 14px) calc(50% - 3px),
+        0 0;
+      background-size:6px 6px, 6px 6px, 100% 100%;
+      background-repeat:no-repeat;
+    }
+
+    select.input:hover{
+      border-color:rgba(193,13,239,.26);
+      background-color:rgba(255,255,255,.09);
+      box-shadow:0 0 0 1px rgba(193,13,239,.10);
+    }
+
+    select.input:focus{
+      border-color:rgba(193,13,239,.58);
+      box-shadow:0 0 0 4px rgba(193,13,239,.12);
+      background-color:rgba(255,255,255,.10);
+    }
+
+    select.input option{
+      background:#180136;
+      color:#fff;
+    }
+
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .stack{display:grid;gap:14px}
+
+    .home-actions{
+      margin-top:6px;
+    }
+    .start-btn{
+      min-height:58px;
+      font-size:18px;
+      letter-spacing:.01em;
+    }
+
+    .mini-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .mini-btn{
+      min-height:52px;
+    }
+
+    .home-note{
+      text-align:center;
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(255,255,255,.54);
+      font-weight:700;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+
+    .battle-card,.phase-card,.final-card{padding:16px}
+    .battle-name{
+      margin-top:6px;font-size:30px;line-height:1;font-weight:950;letter-spacing:-.04em;word-break:break-word;
+    }
+    .battle-name .vs{color:#f29cff}
+
+    .phase-head{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;
+    }
+    .phase-kicker{
+      font-size:11px;text-transform:uppercase;letter-spacing:.18em;font-weight:900;color:#ecaaff;
+    }
+    .phase-title{
+      margin:6px 0 5px;font-size:28px;line-height:1;letter-spacing:-.04em;font-weight:950;
+    }
+    .phase-desc{margin:0;font-size:13px;color:var(--muted)}
+    .phase-progress{
+      padding:10px 12px;border-radius:16px;
+      background:rgba(193,13,239,.09);
+      border:1px solid rgba(193,13,239,.18);
+      color:#f7ddff;font-size:13px;font-weight:800;line-height:1.35;
+    }
+
+    .cards-stack{display:grid;gap:12px}
+    .mc-card{
+      position:relative;overflow:hidden;padding:14px;border-radius:var(--radius-lg);
+      border:1px solid rgba(193,13,239,.2);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03)),
+        linear-gradient(135deg, rgba(193,13,239,.08), transparent 40%);
+      transition:
+        border-color var(--ease),
+        background var(--ease),
+        opacity var(--ease),
+        transform var(--ease),
+        box-shadow var(--ease);
+      transform:translateZ(0);
+      box-shadow:0 8px 24px rgba(0,0,0,.14);
+    }
+    .mc-card:hover{
+      transform:translateY(-1px);
+      box-shadow:0 14px 30px rgba(0,0,0,.18);
+    }
+    .mc-card.done{
+      border-color:rgba(255,255,255,.12);
+      opacity:.9;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)),
+        linear-gradient(135deg, rgba(86,4,140,.08), transparent 40%);
+    }
+    .mc-card::after{
+      content:"";position:absolute;right:-32px;bottom:-60px;width:120px;height:120px;border-radius:999px;
+      background:radial-gradient(circle, rgba(193,13,239,.16), transparent 68%);
+      pointer-events:none;filter:blur(8px);
+    }
+
+    .mc-top{
+      display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;
+    }
+    .mc-name{font-size:20px;line-height:1.05;font-weight:950;word-break:break-word}
+    .mc-sub{margin-top:4px;font-size:13px;color:var(--muted)}
+    .mode-tag{
+      display:inline-flex;align-items:center;padding:7px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);
+      font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.02em;margin-bottom:10px;
+    }
+    .dots{display:flex;gap:6px}
+    .dot{
+      width:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.16);
+      transition:background var(--ease),box-shadow var(--ease);
+    }
+    .dot.filled{background:var(--c4);box-shadow:0 0 16px rgba(193,13,239,.58)}
+    .score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .score-btn{
+      min-height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);
+      color:#fff;font-size:16px;font-weight:950;cursor:pointer;
+      transition:transform .12s ease,background var(--ease),border-color var(--ease),box-shadow var(--ease),opacity var(--ease);
+      backdrop-filter:blur(6px);
+    }
+    .score-btn:hover:not(:disabled){
+      transform:translateY(-1px);
+      background:rgba(255,255,255,.08);
+    }
+    .score-btn:active:not(:disabled){transform:scale(.98)}
+    .score-btn:disabled{opacity:.45;cursor:not-allowed}
+    .score-readout{margin-top:10px;font-size:12px;color:var(--muted-2);line-height:1.45;word-break:break-word}
+    .eval-step{
+      margin-bottom:10px;font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:#f1c8ff;font-weight:900;
+    }
+    .eval-title{margin:0 0 10px;font-size:22px;line-height:1;letter-spacing:-.03em;font-weight:950}
+    .phase-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+    .final-screen{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+    }
+    .final-wrap{width:100%;max-width:520px;animation:popIn .34s ease}
+    .final-card{
+      position:relative;overflow:hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)),
+        radial-gradient(circle at top, rgba(193,13,239,.16), transparent 40%);
+    }
+    .final-card::before{
+      content:"";position:absolute;inset:-120px auto auto -100px;width:220px;height:220px;border-radius:999px;
+      background:radial-gradient(circle, rgba(193,13,239,.18), transparent 68%);
+      filter:blur(16px);pointer-events:none;
+    }
+    .final-logo{
+      width:88px;height:88px;object-fit:contain;display:block;margin:0 auto 14px;
+      filter:drop-shadow(0 0 16px rgba(193,13,239,.26));
+    }
+    .final-kicker{
+      text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:#efc0ff;font-weight:900;
+    }
+    .final-main-title{
+      margin:8px 0 0;text-align:center;font-size:36px;line-height:.95;letter-spacing:-.05em;font-weight:950;
+    }
+    .final-battle{
+      margin:8px 0 0;text-align:center;color:var(--muted);font-size:14px;
+    }
+
+    .winner-name{
+      text-align:center;margin:18px 0 4px;font-size:42px;line-height:.92;font-weight:950;letter-spacing:-.05em;
+      transition:color var(--ease),text-shadow var(--ease),transform var(--ease);
+      word-break:break-word;
+    }
+    .winner-name.glow{
+      color:#f4b6ff;
+      text-shadow:0 0 20px rgba(193,13,239,.55),0 0 44px rgba(176,22,242,.32);
+      animation:pulseGlow 2.6s ease-in-out infinite;
+    }
+
+    .decision-block{
+      margin-top:14px;padding:16px;border-radius:22px;border:1px solid rgba(255,255,255,.1);
+      background:rgba(255,255,255,.05);text-align:center;
+    }
+    .decision-block.direct{background:rgba(193,13,239,.12);border-color:rgba(193,13,239,.24)}
+    .decision-mini{
+      font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted-2);font-weight:900;
+    }
+    .decision-big{
+      margin-top:8px;font-size:34px;line-height:1;letter-spacing:-.04em;font-weight:950;
+    }
+    .decision-sub{margin-top:8px;font-size:14px;color:var(--muted)}
+    .score-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .score-box{
+      padding:14px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);
+      transition:all var(--ease);
+    }
+    .score-box.winner{
+      background:rgba(193,13,239,.18);
+      border-color:rgba(193,13,239,.38);
+      box-shadow:0 0 28px rgba(193,13,239,.22);
+    }
+    .score-box-title{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .score-box-value{font-size:36px;line-height:1;font-weight:950;letter-spacing:-.04em}
+    .totals-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .tiny-box{
+      padding:12px;border-radius:16px;background:rgba(255,255,255,.05);
+      font-size:13px;color:var(--muted);line-height:1.4;
+    }
+
+    .replica-card{
+      padding:18px;text-align:center;animation:popIn .28s ease;
+    }
+    .replica-title{
+      margin:10px 0 6px;font-size:34px;line-height:.95;font-weight:950;letter-spacing:-.05em;
+    }
+    .replica-sub{margin:0 0 18px;font-size:14px;color:var(--muted);line-height:1.5}
+    .replica-grid{display:grid;gap:10px}
+    .hidden{display:none!important}
+
+    .modal{
+      position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+      padding:14px;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);
+    }
+    .modal.open{display:flex;animation:fadeIn .2s ease}
+    .modal-panel{
+      width:min(980px,100%);max-height:min(88vh,920px);overflow:hidden;
+      border-radius:28px;border:1px solid rgba(255,255,255,.1);background:var(--bg-2);box-shadow:var(--shadow);
+      display:grid;grid-template-rows:auto 1fr;
+    }
+    .modal-head{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .modal-title{margin:0;font-size:22px;font-weight:950;letter-spacing:-.03em}
+    .modal-body{display:grid;grid-template-columns:1.15fr .85fr;min-height:0}
+    .history-list{padding:14px;overflow:auto;border-right:1px solid rgba(255,255,255,.06)}
+    .history-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .history-item{
+      width:100%;text-align:left;color:#fff;padding:14px;margin-bottom:10px;cursor:pointer;
+      border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);
+      transition:background var(--ease),border-color var(--ease),transform .12s ease;
+    }
+    .history-item:hover,.history-item.active{
+      background:rgba(255,255,255,.09);border-color:rgba(193,13,239,.34);
+    }
+    .history-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .history-date{font-size:12px;color:var(--muted-2)}
+    .history-battle{margin-top:4px;font-size:20px;line-height:1.05;font-weight:950;word-break:break-word}
+    .history-judge{margin-top:4px;font-size:13px;color:var(--muted)}
+    .history-diff{margin-top:10px;font-size:13px;color:var(--muted)}
+    .history-detail{padding:14px;overflow:auto}
+    .detail-stack{display:grid;gap:12px}
+    .detail-title{margin:0;font-size:24px;line-height:1.05;font-weight:950;word-break:break-word}
+    .detail-scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .detail-score-box{padding:14px;border-radius:18px;background:rgba(255,255,255,.05)}
+    .detail-score-label{font-size:13px;color:var(--muted)}
+    .detail-score-value{margin-top:6px;font-size:34px;line-height:1;font-weight:950}
+    .detail-meta{padding:14px;border-radius:18px;background:rgba(255,255,255,.05);font-size:14px;color:var(--muted);line-height:1.6}
+    .detail-actions{display:grid;gap:10px}
+    .empty-box{
+      padding:18px;border-radius:20px;border:1px dashed rgba(255,255,255,.16);
+      font-size:14px;color:var(--muted);line-height:1.55;
+    }
+
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;z-index:60;
+      background:rgba(10,10,14,.92);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:999px;
+      padding:12px 16px;font-size:14px;font-weight:900;transition:opacity .22s ease,transform .22s ease;
+      box-shadow:var(--shadow);white-space:nowrap;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    .score-0,
+    .score-0_5{
+      background:rgba(255,255,255,.04);
+      color:rgba(255,255,255,.75);
+    }
+    .score-1,
+    .score-1_5{
+      background:rgba(255,255,255,.12);
+      color:#ffffff;
+    }
+    .score-2,
+    .score-2_5,
+    .score-3{
+      background:rgba(255,80,80,.10);
+      color:#ff6b6b;
+    }
+    .score-3_5{
+      background:rgba(255,200,80,.12);
+      color:#ffd166;
+    }
+    .score-4{
+      background:rgba(193,13,239,.18);
+      color:#e59bff;
+    }
+    .score-2:hover:not(:disabled),
+    .score-2_5:hover:not(:disabled),
+    .score-3:hover:not(:disabled){
+      background:rgba(255,80,80,.18);
+    }
+    .score-3_5:hover:not(:disabled){
+      background:rgba(255,200,80,.20);
+    }
+    .score-4:hover:not(:disabled){
+      background:rgba(193,13,239,.28);
+    }
+
+    .extra-score.score-0{
+      background:rgba(255,255,255,.04);
+      color:rgba(255,255,255,.75);
+    }
+    .extra-score.score-0_5{
+      background:rgba(255,255,255,.12);
+      color:#ffffff;
+    }
+    .extra-score.score-1{
+      background:rgba(255,80,80,.10);
+      color:#ff6b6b;
+    }
+    .extra-score.score-1_5{
+      background:rgba(255,200,80,.12);
+      color:#ffd166;
+    }
+    .extra-score.score-2{
+      background:rgba(193,13,239,.18);
+      color:#e59bff;
+    }
+
+    .undo-btn{
+      width:40px;
+      min-width:40px;
+      height:40px;
+      min-height:40px;
+      margin:0 0 10px auto;
+      padding:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:12px;
+      background:rgba(160,0,0,.18);
+      border:1px solid rgba(255,80,80,.22);
+      color:#ffb3b3;
+      font-size:20px;
+      font-weight:900;
+      line-height:1;
+      box-shadow:none;
+    }
+    .undo-btn:hover:not(:disabled){
+      background:rgba(160,0,0,.28);
+      border-color:rgba(255,110,110,.38);
+      color:#fff;
+      transform:translateY(-1px);
+      box-shadow:0 0 12px rgba(160,0,0,.18);
+    }
+    .undo-btn:active:not(:disabled){
+      transform:scale(.96);
+      background:rgba(160,0,0,.34);
+    }
+    .undo-btn:disabled{
+      opacity:.35;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    #continueBtn.active {
+      background: linear-gradient(135deg, #ffffff, #fdb6ff);
+      color: #ba0def;
+      box-shadow: 0 0 12px rgba(193, 13, 239, 0.6);
+      border: none;
+    }
+
+    #continueBtn.active:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px rgba(193, 13, 239, 0.9);
+    }
+
+    .stream-next-btn{
+  min-height:42px;
+  padding:0 16px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,#B016F2,#C10DEF);
+  color:#fff;
+  font-size:14px;
+  font-weight:900;
+  cursor:pointer;
+  transition:transform .12s ease, opacity .2s ease, filter .2s ease;
+}
+
+.stream-next-btn:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.06);
+}
+
+    @media (min-width:760px){
+      .container{max-width:980px;padding-left:18px;padding-right:18px}
+      .voting-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
+      .sticky-col{position:sticky;top:16px}
+      .final-wrap{max-width:640px}
+    }
+    @media (max-width:759px){
+      .home-card{padding:22px 16px}
+      .home-form{padding:14px}
+      .battle-preview{padding:16px 14px}
+      .preview-battle{font-size:26px}
+      .modal-body{grid-template-columns:1fr}
+      .history-list{border-right:0;border-bottom:1px solid rgba(255,255,255,.06);max-height:42vh}
+      .stats-chip{position:absolute}
+    }
+  </style>
+</head>
+<head>
+  <link rel="icon" href="https://i.ibb.co/dJJGNVZG/28e250a2-3457-41e6-af7d-d3ca0fc6a0cf-1.png" type="image/png">
+</head>
+<body>
+  <div class="app">
+    <div class="backglow"></div>
+
+    <div class="stats-chip">
+      <div>Batallas: <strong id="statsTotal">0</strong></div>
+      <div>Réplicas: <strong id="statsReplicas">0</strong></div>
+    </div>
+
+    <section class="screen active" id="screenHome">
+      <div class="container home-wrap">
+        <div class="card home-card">
+          <div class="brand">
+            <img
+              src="https://i.ibb.co/mmzPCsq/28e250a2-3457-41e6-af7d-d3ca0fc6a0cf.png"
+              alt="Exiliados Cup"
+              class="brand-logo"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+
+          <h1 class="title">App de votación</h1>
+          <p class="subtitle">Rápida, precisa y bien chakal, para juradear en vivo.</p>
+
+          <div class="battle-preview">
+            <div class="preview-kicker">Próxima batalla</div>
+            <h2 class="preview-battle">
+              <span id="homePreviewMc1">MC1</span>
+              <span class="vs">vs</span>
+              <span id="homePreviewMc2">MC2</span>
+            </h2>
+            <div class="preview-meta">
+              Jurado: <span id="homePreviewJudge">—</span>
+              &nbsp;·&nbsp;
+              Jornada: <span id="homePreviewJornada">—</span>
+            </div>
+          </div>
+
+          <div class="home-form">
+            <div class="field">
+              <label class="label" for="judgeName">Nombre del jurado</label>
+              <input class="input" id="judgeName" placeholder="Ej: Kino" maxlength="60" />
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="label" for="mc1Name">MC1</label>
+                <input class="input" id="mc1Name" value="MC1" maxlength="60" />
+              </div>
+              <div class="field">
+                <label class="label" for="mc2Name">MC2</label>
+                <input class="input" id="mc2Name" value="MC2" maxlength="60" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="jornada">Jornada</label>
+              <select class="input" id="jornada">
+                <option value="">Seleccionar jornada</option>
+                <option value="Jornada 1">Jornada 1</option>
+                <option value="Jornada 2">Jornada 2</option>
+                <option value="Jornada 3">Jornada 3</option>
+                <option value="Jornada 4">Jornada 4</option>
+                <option value="FINALS">FINALS</option>
+                <option value="Exhibición">Exhibición</option>
+              </select>
+            </div>
+
+            <div class="stack home-actions">
+              <button class="btn btn-primary start-btn" id="startBtn">Iniciar batalla</button>
+
+              <div class="mini-actions">
+                <button class="btn btn-secondary mini-btn" id="continueBtn">Continuar</button>
+                <button class="btn btn-secondary mini-btn" id="openHistoryBtn">Historial</button>
+              </div>
+            </div>
+
+            <div class="home-note">Guardado automático activado al finalizar la votación.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screenVoting">
+      <div class="container" id="votingContainer">
+        <div class="topbar">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button class="btn btn-secondary" id="backHomeBtn">Volver</button>
+            <button class="btn btn-secondary" id="openStreamBtn">Modo stream</button>
+          </div>
+
+          <div style="text-align:right">
+            <div class="muted-2" style="font-size:11px;text-transform:uppercase;letter-spacing:.18em">Jurado</div>
+            <div style="font-weight:950" id="judgeTopName">—</div>
+          </div>
+        </div>
+
+        <div id="liveVotingView">
+          <div class="card battle-card" style="margin-bottom:14px">
+            <div class="muted" style="font-size:13px">Batalla actual</div>
+            <div class="battle-name" id="battleTitle"></div>
+          </div>
+
+          <div class="voting-layout">
+            <div class="stack">
+              <div class="card phase-card">
+                <div class="phase-head">
+                  <div>
+                    <div class="phase-kicker" id="phaseKicker">Fase 1 de 4</div>
+                    <h2 class="phase-title" id="phaseTitle">Random Mode</h2>
+                    <p class="phase-desc" id="phaseDesc">6 compases por MC</p>
+                  </div>
+                  <div class="pill" id="phaseDonePill">En curso</div>
+                </div>
+
+                <div class="phase-progress" id="phaseProgress"></div>
+
+                <div class="cards-stack" id="phaseCards"></div>
+
+                <div class="phase-actions">
+                  <button class="btn btn-secondary" id="prevPhaseBtn">Anterior</button>
+                  <button class="btn btn-primary" id="nextPhaseBtn">Siguiente fase</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky-col"></div>
+          </div>
+        </div>
+
+        <div id="replicaView" class="hidden final-screen">
+          <div class="final-wrap">
+            <div class="card replica-card">
+              <img
+                src="https://i.ibb.co/mmzPCsq/28e250a2-3457-41e6-af7d-d3ca0fc6a0cf.png"
+                alt="Exiliados Cup"
+                class="final-logo"
+                referrerpolicy="no-referrer"
+              />
+              <div class="final-kicker">Resultado técnico</div>
+              <div class="replica-title">Réplica</div>
+              <p class="replica-sub">
+                La batalla quedó en réplica por PTBs. Elegí quién ganó la réplica para asignar los PTS.
+              </p>
+
+              <div class="score-row" style="margin-bottom:12px">
+                <div class="score-box">
+                  <div class="score-box-title" id="replicaPtbMc1Label">MC1 PTBs</div>
+                  <div class="score-box-value" id="replicaPtbMc1">0.0</div>
+                </div>
+                <div class="score-box">
+                  <div class="score-box-title" id="replicaPtbMc2Label">MC2 PTBs</div>
+                  <div class="score-box-value" id="replicaPtbMc2">0.0</div>
+                </div>
+              </div>
+
+              <div class="replica-grid">
+                <button class="btn btn-primary" id="replicaWinnerMc1Btn">Gana MC1 en réplica</button>
+                <button class="btn btn-primary" id="replicaWinnerMc2Btn">Gana MC2 en réplica</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="finalView" class="hidden final-screen">
+          <div class="final-wrap">
+            <div class="card final-card">
+              <img
+                src="https://i.ibb.co/mmzPCsq/28e250a2-3457-41e6-af7d-d3ca0fc6a0cf.png"
+                alt="Exiliados Cup"
+                class="final-logo"
+                referrerpolicy="no-referrer"
+              />
+              <div class="final-kicker">Resultado final</div>
+              <h2 class="final-main-title" id="finalModeTitle">Ganador directo</h2>
+              <div class="final-battle" id="finalBattleLabel">MC1 vs MC2</div>
+
+              <div class="winner-name glow" id="winnerName">MC1</div>
+
+              <div class="decision-block" id="decisionBlock">
+                <div class="decision-mini">Decisión</div>
+                <div class="decision-big" id="decisionValue">GANADOR DIRECTO</div>
+                <div class="decision-sub" id="decisionSub">Diferencia PTBs: 0.0</div>
+              </div>
+
+              <div class="score-row">
+                <div class="score-box" id="finalMc1Box">
+                  <div class="score-box-title" id="finalMc1Label">MC1</div>
+                  <div class="score-box-value" id="finalMc1Score">0.0</div>
+                </div>
+                <div class="score-box" id="finalMc2Box">
+                  <div class="score-box-title" id="finalMc2Label">MC2</div>
+                  <div class="score-box-value" id="finalMc2Score">0.0</div>
+                </div>
+              </div>
+
+              <div class="totals-grid">
+                <div class="tiny-box" id="finalPtsMc1">PTS MC1: +0</div>
+                <div class="tiny-box" id="finalPtsMc2">PTS MC2: +0</div>
+                <div class="tiny-box" id="finalPtbMc1">PTBs MC1: 0.0</div>
+                <div class="tiny-box" id="finalPtbMc2">PTBs MC2: 0.0</div>
+              </div>
+
+              <div class="stack" style="margin-top:14px">
+                <button class="btn btn-secondary" id="exportBattleFinalBtn">Exportar imagen</button>
+                <button class="btn btn-secondary" id="backHomeAfterBtn">Volver al inicio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal" id="historyModal" aria-hidden="true">
+      <div class="modal-panel">
+        <div class="modal-head">
+          <h3 class="modal-title">Historial de batallas</h3>
+          <button class="btn btn-secondary" id="closeHistoryBtn" style="min-height:44px">Cerrar</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="history-list" id="historyListWrap">
+            <div class="history-actions">
+              <button class="btn btn-secondary" id="exportHistoryBtn">Exportar historial</button>
+              <button class="btn btn-danger" id="clearHistoryBtn">Borrar historial</button>
+            </div>
+            <div id="historyList"></div>
+          </div>
+
+          <div class="history-detail" id="historyDetail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</body>
+</html>
+
+<script>
+  (() => {
+    const STORAGE_KEY = "exiliados_battles_pts_ptbs_v3";
+    const DRAFT_KEY = "exiliados_battle_draft_v1";
+    const SCORE_OPTIONS_COMPAS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
+    const SCORE_OPTIONS_EXTRA = [0, 0.5, 1, 1.5, 2];
+    const EXTRA_CATEGORIES = ["Flow", "Skills", "Puesta en escena"];
+
+    const PHASES = [
+      { key: "random", label: "Random Mode", description: "6 compases por MC" },
+      { key: "minutoIda", label: "Minuto Ida", description: "6 compases por MC" },
+      { key: "minutoVuelta", label: "Minuto Vuelta", description: "6 compases por MC" },
+      { key: "cuatroxcuatro", label: "4x4", description: "6 entradas por MC" }
+    ];
+
+    const state = {
+      screen: "home",
+      history: loadHistory(),
+      battle: null,
+      currentPhaseIndex: 0,
+      historySelectedId: null,
+      autoSavedBattleId: null,
+      hasDraft: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      screenHome: $("screenHome"),
+      screenVoting: $("screenVoting"),
+      judgeName: $("judgeName"),
+      mc1Name: $("mc1Name"),
+      mc2Name: $("mc2Name"),
+      jornada: $("jornada"),
+      homePreviewMc1: $("homePreviewMc1"),
+      homePreviewMc2: $("homePreviewMc2"),
+      homePreviewJudge: $("homePreviewJudge"),
+      homePreviewJornada: $("homePreviewJornada"),
+      startBtn: $("startBtn"),
+      continueBtn: $("continueBtn"),
+      openHistoryBtn: $("openHistoryBtn"),
+      openStreamBtn: $("openStreamBtn"),
+      closeHistoryBtn: $("closeHistoryBtn"),
+      clearHistoryBtn: $("clearHistoryBtn"),
+      exportHistoryBtn: $("exportHistoryBtn"),
+      backHomeBtn: $("backHomeBtn"),
+      backHomeAfterBtn: $("backHomeAfterBtn"),
+      judgeTopName: $("judgeTopName"),
+      battleTitle: $("battleTitle"),
+      phaseKicker: $("phaseKicker"),
+      phaseTitle: $("phaseTitle"),
+      phaseDesc: $("phaseDesc"),
+      phaseDonePill: $("phaseDonePill"),
+      phaseProgress: $("phaseProgress"),
+      phaseCards: $("phaseCards"),
+      prevPhaseBtn: $("prevPhaseBtn"),
+      nextPhaseBtn: $("nextPhaseBtn"),
+      liveVotingView: $("liveVotingView"),
+      replicaView: $("replicaView"),
+      finalView: $("finalView"),
+      replicaPtbMc1Label: $("replicaPtbMc1Label"),
+      replicaPtbMc2Label: $("replicaPtbMc2Label"),
+      replicaPtbMc1: $("replicaPtbMc1"),
+      replicaPtbMc2: $("replicaPtbMc2"),
+      replicaWinnerMc1Btn: $("replicaWinnerMc1Btn"),
+      replicaWinnerMc2Btn: $("replicaWinnerMc2Btn"),
+      finalModeTitle: $("finalModeTitle"),
+      finalBattleLabel: $("finalBattleLabel"),
+      winnerName: $("winnerName"),
+      decisionBlock: $("decisionBlock"),
+      decisionValue: $("decisionValue"),
+      decisionSub: $("decisionSub"),
+      finalMc1Box: $("finalMc1Box"),
+      finalMc2Box: $("finalMc2Box"),
+      finalMc1Label: $("finalMc1Label"),
+      finalMc2Label: $("finalMc2Label"),
+      finalMc1Score: $("finalMc1Score"),
+      finalMc2Score: $("finalMc2Score"),
+      finalPtsMc1: $("finalPtsMc1"),
+      finalPtsMc2: $("finalPtsMc2"),
+      finalPtbMc1: $("finalPtbMc1"),
+      finalPtbMc2: $("finalPtbMc2"),
+      exportBattleFinalBtn: $("exportBattleFinalBtn"),
+      historyModal: $("historyModal"),
+      historyList: $("historyList"),
+      historyDetail: $("historyDetail"),
+      statsTotal: $("statsTotal"),
+      statsReplicas: $("statsReplicas"),
+      toast: $("toast")
+    };
+
+    let streamWindow = null;
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persistHistory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function persistDraft() {
+      if (!state.battle) return;
+      const payload = {
+        battle: clone(state.battle),
+        currentPhaseIndex: state.currentPhaseIndex,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      state.hasDraft = true;
+    }
+
+    function clearDraft() {
+      localStorage.removeItem(DRAFT_KEY);
+      state.hasDraft = false;
+    }
+
+    function refreshDraftState() {
+      state.hasDraft = Boolean(loadDraft());
+    }
+
+    function clone(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    function formatDate(value) {
+      try {
+        return new Date(value).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
+      } catch {
+        return value;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function sumArray(values) {
+      return values.reduce((acc, value) => acc + (typeof value === "number" ? value : 0), 0);
+    }
+
+    function updateHomePreview() {
+      const judge = els.judgeName?.value.trim() || "—";
+      const mc1 = els.mc1Name?.value.trim() || "MC1";
+      const mc2 = els.mc2Name?.value.trim() || "MC2";
+      const jornada = els.jornada?.value || "—";
+
+      if (els.homePreviewJudge) els.homePreviewJudge.textContent = judge;
+      if (els.homePreviewMc1) els.homePreviewMc1.textContent = mc1;
+      if (els.homePreviewMc2) els.homePreviewMc2.textContent = mc2;
+      if (els.homePreviewJornada) els.homePreviewJornada.textContent = jornada;
+    }
+
+    function renderHomeControls() {
+      refreshDraftState();
+
+      if (els.continueBtn) {
+        const isActive = state.hasDraft;
+        els.continueBtn.disabled = !isActive;
+        els.continueBtn.classList.toggle("active", isActive);
+      }
+    }
+
+    function createEmptyMcPhaseState() {
+      return {
+        stage: "compases",
+        compases: Array(6).fill(null),
+        extra: {
+          Flow: null,
+          Skills: null,
+          "Puesta en escena": null
+        }
+      };
+    }
+
+    function createEmptyBattle(judgeName, mc1Name, mc2Name, jornada) {
+      const phases = {};
+      for (const phase of PHASES) {
+        phases[phase.key] = {
+          mc1: createEmptyMcPhaseState(),
+          mc2: createEmptyMcPhaseState()
+        };
+      }
+
+      return {
+        id: crypto.randomUUID ? crypto.randomUUID() : "battle_" + Date.now() + "_" + Math.random().toString(16).slice(2),
+        judgeName,
+        mc1Name,
+        mc2Name,
+        jornada,
+        createdAt: new Date().toISOString(),
+        phases,
+        resultMeta: {
+          mode: null,
+          directWinner: null,
+          replicaWinner: null,
+          pts: { mc1: null, mc2: null }
+        }
+      };
+    }
+
+    function getMcPhaseProgress(mcPhase) {
+      const compasesDone = mcPhase.compases.filter((v) => typeof v === "number").length;
+
+      if (mcPhase.stage === "compases") return { mode: "compases", current: compasesDone, total: 6 };
+      if (mcPhase.stage === "Flow") return { mode: "extra", current: 0, total: 3 };
+      if (mcPhase.stage === "Skills") return { mode: "extra", current: 1, total: 3 };
+      if (mcPhase.stage === "Puesta en escena") return { mode: "extra", current: 2, total: 3 };
+      return { mode: "done", current: 3, total: 3 };
+    }
+
+    function maybeAdvanceMcPhase(mcPhase) {
+      const compasesDone = mcPhase.compases.every((v) => typeof v === "number");
+
+      if (mcPhase.stage === "compases" && compasesDone) {
+        mcPhase.stage = "Flow";
+        return;
+      }
+      if (mcPhase.stage === "Flow" && typeof mcPhase.extra.Flow === "number") {
+        mcPhase.stage = "Skills";
+        return;
+      }
+      if (mcPhase.stage === "Skills" && typeof mcPhase.extra.Skills === "number") {
+        mcPhase.stage = "Puesta en escena";
+        return;
+      }
+      if (mcPhase.stage === "Puesta en escena" && typeof mcPhase.extra["Puesta en escena"] === "number") {
+        mcPhase.stage = "done";
+      }
+    }
+
+    function canUndoMcPhase(mcPhase) {
+      if (mcPhase.stage === "done" && typeof mcPhase.extra["Puesta en escena"] === "number") return true;
+
+      if (mcPhase.stage === "Puesta en escena") {
+        if (typeof mcPhase.extra["Puesta en escena"] === "number") return true;
+        if (typeof mcPhase.extra.Skills === "number") return true;
+      }
+
+      if (mcPhase.stage === "Skills") {
+        if (typeof mcPhase.extra.Skills === "number") return true;
+        if (typeof mcPhase.extra.Flow === "number") return true;
+      }
+
+      if (mcPhase.stage === "Flow") {
+        if (typeof mcPhase.extra.Flow === "number") return true;
+        if (mcPhase.compases.some((v) => typeof v === "number")) return true;
+      }
+
+      if (mcPhase.stage === "compases") {
+        return mcPhase.compases.some((v) => typeof v === "number");
+      }
+
+      return false;
+    }
+
+    function undoMcPhase(mcPhase) {
+      if (mcPhase.stage === "done") {
+        if (typeof mcPhase.extra["Puesta en escena"] === "number") {
+          mcPhase.extra["Puesta en escena"] = null;
+          mcPhase.stage = "Puesta en escena";
+          return true;
+        }
+      }
+
+      if (mcPhase.stage === "Puesta en escena") {
+        if (typeof mcPhase.extra["Puesta en escena"] === "number") {
+          mcPhase.extra["Puesta en escena"] = null;
+          return true;
+        }
+        if (typeof mcPhase.extra.Skills === "number") {
+          mcPhase.extra.Skills = null;
+          mcPhase.stage = "Skills";
+          return true;
+        }
+      }
+
+      if (mcPhase.stage === "Skills") {
+        if (typeof mcPhase.extra.Skills === "number") {
+          mcPhase.extra.Skills = null;
+          return true;
+        }
+        if (typeof mcPhase.extra.Flow === "number") {
+          mcPhase.extra.Flow = null;
+          mcPhase.stage = "Flow";
+          return true;
+        }
+      }
+
+      if (mcPhase.stage === "Flow") {
+        if (typeof mcPhase.extra.Flow === "number") {
+          mcPhase.extra.Flow = null;
+          return true;
+        }
+
+        for (let i = mcPhase.compases.length - 1; i >= 0; i--) {
+          if (typeof mcPhase.compases[i] === "number") {
+            mcPhase.compases[i] = null;
+            mcPhase.stage = "compases";
+            return true;
+          }
+        }
+      }
+
+      if (mcPhase.stage === "compases") {
+        for (let i = mcPhase.compases.length - 1; i >= 0; i--) {
+          if (typeof mcPhase.compases[i] === "number") {
+            mcPhase.compases[i] = null;
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    function isMcPhaseDone(mcPhase) {
+      return mcPhase.stage === "done";
+    }
+
+    function isPhaseDone(battle, phaseKey) {
+      const phase = battle.phases[phaseKey];
+      return isMcPhaseDone(phase.mc1) && isMcPhaseDone(phase.mc2);
+    }
+
+    function isBattleDone(battle) {
+      return PHASES.every((phase) => isPhaseDone(battle, phase.key));
+    }
+
+    function isBattleResolved(battle) {
+      if (!isBattleDone(battle)) return false;
+      const totals = getBattleTotals(battle);
+      if (totals.technicalResult === "GANADOR DIRECTO") return true;
+      return Boolean(battle.resultMeta.replicaWinner);
+    }
+
+    function getBattleTotals(battle) {
+      let compasesMc1 = 0;
+      let compasesMc2 = 0;
+      let extraMc1 = 0;
+      let extraMc2 = 0;
+
+      for (const phase of PHASES) {
+        const p = battle.phases[phase.key];
+        compasesMc1 += sumArray(p.mc1.compases);
+        compasesMc2 += sumArray(p.mc2.compases);
+        extraMc1 += EXTRA_CATEGORIES.reduce((acc, cat) => acc + (p.mc1.extra[cat] ?? 0), 0);
+        extraMc2 += EXTRA_CATEGORIES.reduce((acc, cat) => acc + (p.mc2.extra[cat] ?? 0), 0);
+      }
+
+      const ptbMc1 = compasesMc1 + extraMc1;
+      const ptbMc2 = compasesMc2 + extraMc2;
+      const difference = Math.abs(ptbMc1 - ptbMc2);
+      const technicalResult = difference >= 3 ? "GANADOR DIRECTO" : "RÉPLICA";
+      const directWinner = technicalResult === "GANADOR DIRECTO" ? (ptbMc1 > ptbMc2 ? "mc1" : "mc2") : null;
+
+      let ptsMc1 = null;
+      let ptsMc2 = null;
+      let finalWinner = null;
+      let finalLabel = technicalResult;
+
+      if (technicalResult === "GANADOR DIRECTO") {
+        ptsMc1 = directWinner === "mc1" ? 3 : 0;
+        ptsMc2 = directWinner === "mc2" ? 3 : 0;
+        finalWinner = directWinner;
+      } else if (battle.resultMeta.replicaWinner) {
+        finalWinner = battle.resultMeta.replicaWinner;
+        ptsMc1 = finalWinner === "mc1" ? 2 : 1;
+        ptsMc2 = finalWinner === "mc2" ? 2 : 1;
+        finalLabel = "GANADOR EN RÉPLICA";
+      }
+
+      return {
+        compasesMc1,
+        compasesMc2,
+        extraMc1,
+        extraMc2,
+        ptbMc1,
+        ptbMc2,
+        difference,
+        technicalResult,
+        directWinner,
+        finalWinner,
+        finalLabel,
+        ptsMc1,
+        ptsMc2
+      };
+    }
+
+    function ensureResultMeta() {
+      if (!state.battle) return;
+
+      const totals = getBattleTotals(state.battle);
+
+      if (totals.technicalResult === "GANADOR DIRECTO") {
+        state.battle.resultMeta.mode = "directo";
+        state.battle.resultMeta.directWinner = totals.directWinner;
+        state.battle.resultMeta.replicaWinner = null;
+        state.battle.resultMeta.pts = {
+          mc1: totals.ptsMc1,
+          mc2: totals.ptsMc2
+        };
+      } else {
+        state.battle.resultMeta.mode = "replica";
+        state.battle.resultMeta.directWinner = null;
+
+        if (state.battle.resultMeta.replicaWinner) {
+          state.battle.resultMeta.pts = {
+            mc1: totals.ptsMc1,
+            mc2: totals.ptsMc2
+          };
+        } else {
+          state.battle.resultMeta.pts = { mc1: null, mc2: null };
+        }
+      }
+    }
+
+    function autoSaveBattle() {
+      if (!state.battle || !isBattleResolved(state.battle)) return false;
+
+      const payload = clone(state.battle);
+      const existingIndex = state.history.findIndex((b) => b.id === payload.id);
+
+      if (existingIndex >= 0) {
+        state.history[existingIndex] = payload;
+      } else {
+        state.history.unshift(payload);
+      }
+
+      persistHistory();
+      return true;
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        els.toast.classList.remove("show");
+      }, 1800);
+    }
+
+    function setScreen(screen) {
+      state.screen = screen;
+      els.screenHome.classList.toggle("active", screen === "home");
+      els.screenVoting.classList.toggle("active", screen === "voting");
+    }
+
+    function startBattle() {
+      const judgeName = els.judgeName.value.trim();
+      const mc1Name = els.mc1Name.value.trim();
+      const mc2Name = els.mc2Name.value.trim();
+      const jornada = els.jornada ? els.jornada.value.trim() : "";
+
+      if (!judgeName || !mc1Name || !mc2Name || !jornada) {
+        showToast("Completá jurado, nombres y jornada.");
+        return;
+      }
+
+      if (state.hasDraft) {
+        const ok = confirm("Hay una batalla en curso. ¿Querés empezar una nueva?");
+        if (!ok) return;
+      }
+
+      state.battle = createEmptyBattle(judgeName, mc1Name, mc2Name, jornada);
+      state.currentPhaseIndex = 0;
+      state.autoSavedBattleId = null;
+      persistDraft();
+      setScreen("voting");
+      render();
+    }
+
+    function continueBattle() {
+      const draft = loadDraft();
+
+      if (!draft || !draft.battle) {
+        showToast("No hay una batalla para continuar.");
+        refreshDraftState();
+        render();
+        return;
+      }
+
+      state.battle = clone(draft.battle);
+      state.currentPhaseIndex = Number.isInteger(draft.currentPhaseIndex) ? draft.currentPhaseIndex : 0;
+      state.autoSavedBattleId = isBattleResolved(state.battle) ? state.battle.id : null;
+      setScreen("voting");
+      render();
+      showToast("Continuando batalla guardada.");
+    }
+
+    function goHome() {
+      if (state.battle && !isBattleResolved(state.battle)) {
+        persistDraft();
+      }
+      setScreen("home");
+      render();
+    }
+
+    function selectCompas(side, value) {
+      if (!state.battle) return;
+
+      const phaseKey = PHASES[state.currentPhaseIndex].key;
+      const mcPhase = state.battle.phases[phaseKey][side];
+      if (mcPhase.stage !== "compases") return;
+
+      const index = mcPhase.compases.findIndex((v) => v === null);
+      if (index === -1) return;
+
+      mcPhase.compases[index] = value;
+      const finishedCompases = mcPhase.compases.every((v) => typeof v === "number");
+      maybeAdvanceMcPhase(mcPhase);
+
+      if (finishedCompases) {
+        showToast(`${side === "mc1" ? state.battle.mc1Name : state.battle.mc2Name} pasa a Flow`);
+      }
+
+      persistDraft();
+      render();
+    }
+
+    function selectExtra(side, category, value) {
+      if (!state.battle) return;
+
+      const phaseKey = PHASES[state.currentPhaseIndex].key;
+      const mcPhase = state.battle.phases[phaseKey][side];
+      if (mcPhase.stage !== category) return;
+
+      mcPhase.extra[category] = value;
+      maybeAdvanceMcPhase(mcPhase);
+
+      if (mcPhase.stage === "Skills") {
+        showToast("Sigue Skills");
+      } else if (mcPhase.stage === "Puesta en escena") {
+        showToast("Sigue Puesta en escena");
+      } else if (mcPhase.stage === "done") {
+        showToast(`${side === "mc1" ? state.battle.mc1Name : state.battle.mc2Name} terminó esta fase`);
+      }
+
+      persistDraft();
+      render();
+    }
+
+    function undoScore(side) {
+      if (!state.battle) return;
+
+      const phaseKey = PHASES[state.currentPhaseIndex].key;
+      const mcPhase = state.battle.phases[phaseKey][side];
+      const changed = undoMcPhase(mcPhase);
+
+      if (!changed) {
+        showToast("No hay nada para deshacer.");
+        return;
+      }
+
+      persistDraft();
+      render();
+      showToast(`Se deshizo el último puntaje de ${side === "mc1" ? state.battle.mc1Name : state.battle.mc2Name}`);
+    }
+
+    function setReplicaWinner(side) {
+      if (!state.battle) return;
+      state.battle.resultMeta.replicaWinner = side;
+      ensureResultMeta();
+      persistDraft();
+      render();
+      showToast(`${side === "mc1" ? state.battle.mc1Name : state.battle.mc2Name} gana en réplica`);
+    }
+
+    function buildDots(current, total) {
+      let html = '<div class="dots">';
+      for (let i = 0; i < total; i++) {
+        html += `<span class="dot ${i < current ? "filled" : ""}"></span>`;
+      }
+      html += "</div>";
+      return html;
+    }
+
+    function renderMcCard(side, mcName, mcPhase) {
+      const progress = getMcPhaseProgress(mcPhase);
+      const done = isMcPhaseDone(mcPhase);
+      const canUndo = canUndoMcPhase(mcPhase);
+      let inner = "";
+
+      if (mcPhase.stage === "compases") {
+        inner = `
+          <div class="mode-tag">Compases</div>
+
+          <button class="btn btn-secondary undo-btn" title="Deshacer" aria-label="Deshacer" data-action="undo-score" data-side="${side}" ${canUndo ? "" : "disabled"}>
+            ↺
+          </button>
+
+          <div class="score-grid">
+            ${SCORE_OPTIONS_COMPAS.map((value) => `
+              <button class="score-btn score-${String(value).replace(".", "_")}" data-action="compas-score" data-side="${side}" data-value="${value}">
+                ${value}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="score-readout">
+            Cargado: ${mcPhase.compases.map((v) => v ?? "•").join(" · ")}
+          </div>
+        `;
+      } else if (mcPhase.stage === "Flow" || mcPhase.stage === "Skills" || mcPhase.stage === "Puesta en escena") {
+        inner = `
+          <div class="eval-step">Evaluación</div>
+          <h3 class="eval-title">${escapeHtml(mcPhase.stage)}</h3>
+
+          <button class="btn btn-secondary undo-btn" title="Deshacer" aria-label="Deshacer" data-action="undo-score" data-side="${side}" ${canUndo ? "" : "disabled"}>
+            ↺
+          </button>
+
+          <div class="score-grid">
+            ${SCORE_OPTIONS_EXTRA.map((value) => `
+              <button
+                class="score-btn extra-score score-${String(value).replace(".", "_")}"
+                data-action="extra-score"
+                data-side="${side}"
+                data-category="${escapeHtml(mcPhase.stage)}"
+                data-value="${value}">
+                ${value}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="score-readout">Escala de 0 a 2</div>
+        `;
+      } else {
+        inner = `
+          <div class="mode-tag">Completado</div>
+
+          <button class="btn btn-secondary undo-btn" title="Deshacer" aria-label="Deshacer" data-action="undo-score" data-side="${side}" ${canUndo ? "" : "disabled"}>
+            ↺
+          </button>
+
+          <div class="score-readout">
+            Compases: ${mcPhase.compases.join(" · ")}<br>
+            Flow: ${mcPhase.extra.Flow} · Skills: ${mcPhase.extra.Skills} · Puesta: ${mcPhase.extra["Puesta en escena"]}
+          </div>
+        `;
+      }
+
+      const subText =
+        mcPhase.stage === "compases"
+          ? `Compás ${Math.min(progress.current + 1, 6)} de 6`
+          : mcPhase.stage === "done"
+          ? "Fase cerrada"
+          : mcPhase.stage;
+
+      const dots = mcPhase.stage === "compases"
+        ? buildDots(progress.current, 6)
+        : buildDots(progress.current, 3);
+
+      return `
+        <div class="mc-card ${done ? "done" : ""}">
+          <div class="mc-top">
+            <div>
+              <div class="mc-name">${escapeHtml(mcName)}</div>
+              <div class="mc-sub">${escapeHtml(subText)}</div>
+            </div>
+            ${dots}
+          </div>
+          ${inner}
+        </div>
+      `;
+    }
+
+    function renderPhase() {
+      const battle = state.battle;
+      const phase = PHASES[state.currentPhaseIndex];
+      const phaseState = battle.phases[phase.key];
+
+      els.phaseKicker.textContent = `Fase ${state.currentPhaseIndex + 1} de ${PHASES.length}`;
+      els.phaseTitle.textContent = phase.label;
+      els.phaseDesc.textContent = phase.description;
+
+      const doneMc1 = isMcPhaseDone(phaseState.mc1);
+      const doneMc2 = isMcPhaseDone(phaseState.mc2);
+      const phaseDone = doneMc1 && doneMc2;
+
+      els.phaseDonePill.textContent = phaseDone ? "Completada" : "En curso";
+      els.phaseProgress.innerHTML = `
+        ${escapeHtml(battle.mc1Name)}: <strong>${escapeHtml(phaseState.mc1.stage === "done" ? "Listo" : phaseState.mc1.stage)}</strong>
+        &nbsp;·&nbsp;
+        ${escapeHtml(battle.mc2Name)}: <strong>${escapeHtml(phaseState.mc2.stage === "done" ? "Listo" : phaseState.mc2.stage)}</strong>
+      `;
+
+      els.phaseCards.innerHTML = [
+        renderMcCard("mc1", battle.mc1Name, phaseState.mc1),
+        renderMcCard("mc2", battle.mc2Name, phaseState.mc2)
+      ].join("");
+
+      els.prevPhaseBtn.disabled = state.currentPhaseIndex === 0;
+      els.nextPhaseBtn.disabled = !phaseDone || state.currentPhaseIndex === PHASES.length - 1;
+    }
+
+    function renderVotingShell() {
+      els.liveVotingView.classList.remove("hidden");
+      els.replicaView.classList.add("hidden");
+      els.finalView.classList.add("hidden");
+    }
+
+    function renderReplica() {
+      const battle = state.battle;
+      const totals = getBattleTotals(battle);
+
+      els.liveVotingView.classList.add("hidden");
+      els.replicaView.classList.remove("hidden");
+      els.finalView.classList.add("hidden");
+
+      els.replicaPtbMc1Label.textContent = `${battle.mc1Name} PTBs`;
+      els.replicaPtbMc2Label.textContent = `${battle.mc2Name} PTBs`;
+      els.replicaPtbMc1.textContent = totals.ptbMc1.toFixed(1);
+      els.replicaPtbMc2.textContent = totals.ptbMc2.toFixed(1);
+      els.replicaWinnerMc1Btn.textContent = `Gana ${battle.mc1Name} en réplica`;
+      els.replicaWinnerMc2Btn.textContent = `Gana ${battle.mc2Name} en réplica`;
+    }
+
+    function renderFinal() {
+      const battle = state.battle;
+      const totals = getBattleTotals(battle);
+      const winnerSide = totals.finalWinner;
+      const winnerName = winnerSide === "mc1" ? battle.mc1Name : battle.mc2Name;
+
+      els.liveVotingView.classList.add("hidden");
+      els.replicaView.classList.add("hidden");
+      els.finalView.classList.remove("hidden");
+
+      els.finalModeTitle.textContent = totals.finalLabel === "GANADOR EN RÉPLICA" ? "Ganador en réplica" : "Ganador directo";
+      els.finalBattleLabel.textContent = `${battle.mc1Name} vs ${battle.mc2Name} · ${battle.jornada || "—"}`;
+      els.winnerName.textContent = winnerName;
+
+      els.decisionValue.textContent = totals.finalLabel;
+      els.decisionSub.textContent = totals.finalLabel === "GANADOR EN RÉPLICA"
+        ? `PTBs: ${totals.ptbMc1.toFixed(1)} - ${totals.ptbMc2.toFixed(1)} · PTS: ${totals.ptsMc1} - ${totals.ptsMc2}`
+        : `Diferencia PTBs: ${totals.difference.toFixed(1)} · PTS: ${totals.ptsMc1} - ${totals.ptsMc2}`;
+
+      els.decisionBlock.className = "decision-block" + (totals.finalLabel === "GANADOR DIRECTO" ? " direct" : "");
+
+      els.finalMc1Label.textContent = battle.mc1Name;
+      els.finalMc2Label.textContent = battle.mc2Name;
+      els.finalMc1Score.textContent = totals.ptbMc1.toFixed(1);
+      els.finalMc2Score.textContent = totals.ptbMc2.toFixed(1);
+
+      els.finalMc1Box.className = "score-box";
+      els.finalMc2Box.className = "score-box";
+
+      if (winnerSide === "mc1") {
+        els.finalMc1Box.classList.add("winner");
+      } else {
+        els.finalMc2Box.classList.add("winner");
+      }
+
+      els.finalPtsMc1.textContent = `PTS ${battle.mc1Name}: +${totals.ptsMc1}`;
+      els.finalPtsMc2.textContent = `PTS ${battle.mc2Name}: +${totals.ptsMc2}`;
+      els.finalPtbMc1.textContent = `PTBs ${battle.mc1Name}: ${totals.ptbMc1.toFixed(1)}`;
+      els.finalPtbMc2.textContent = `PTBs ${battle.mc2Name}: ${totals.ptbMc2.toFixed(1)}`;
+    }
+
+    function renderStats() {
+      const total = state.history.length;
+      const replicas = state.history.filter((battle) => getBattleTotals(battle).technicalResult === "RÉPLICA").length;
+      els.statsTotal.textContent = String(total);
+      els.statsReplicas.textContent = String(replicas);
+    }
+
+    function renderVoting() {
+      if (!state.battle) return;
+
+      els.judgeTopName.textContent = state.battle.judgeName;
+      els.battleTitle.innerHTML = `${escapeHtml(state.battle.mc1Name)} <span class="vs">vs</span> ${escapeHtml(state.battle.mc2Name)}`;
+
+      if (!isBattleDone(state.battle)) {
+        renderVotingShell();
+        renderPhase();
+        return;
+      }
+
+      ensureResultMeta();
+      const totals = getBattleTotals(state.battle);
+
+      if (totals.technicalResult === "RÉPLICA" && !state.battle.resultMeta.replicaWinner) {
+        renderReplica();
+        return;
+      }
+
+      if (state.autoSavedBattleId !== state.battle.id) {
+        const saved = autoSaveBattle();
+        if (saved) {
+          state.autoSavedBattleId = state.battle.id;
+          clearDraft();
+          renderStats();
+          renderHomeControls();
+          showToast("Batalla guardada automáticamente.");
+        }
+      }
+
+      renderFinal();
+    }
+
+    function getHistoryBadge(item, totals) {
+      if (totals.finalLabel === "GANADOR EN RÉPLICA") {
+        return `${totals.finalWinner === "mc1" ? item.mc1Name : item.mc2Name} (Réplica)`;
+      }
+      return `${totals.finalWinner === "mc1" ? item.mc1Name : item.mc2Name}`;
+    }
+
+    function renderHistory() {
+      renderStats();
+
+      if (!state.history.length) {
+        els.historyList.innerHTML = `<div class="empty-box">Todavía no hay batallas guardadas.</div>`;
+        els.historyDetail.innerHTML = `<div class="empty-box">Cuando guardes una votación, la vas a ver acá con PTBs, PTS, jornada y resultado.</div>`;
+        return;
+      }
+
+      let listHtml = "";
+      for (const item of state.history) {
+        const totals = getBattleTotals(item);
+        const active = item.id === state.historySelectedId;
+
+        listHtml += `
+          <button class="history-item ${active ? "active" : ""}" data-action="select-history" data-id="${item.id}">
+            <div class="history-top">
+              <div>
+                <div class="history-date">${formatDate(item.createdAt)}</div>
+                <div class="history-battle">${escapeHtml(item.mc1Name)} vs ${escapeHtml(item.mc2Name)}</div>
+                <div class="history-judge">Jurado: ${escapeHtml(item.judgeName)}</div>
+                <div class="history-judge">Jornada: ${escapeHtml(item.jornada || "—")}</div>
+              </div>
+              <div class="badge">${escapeHtml(getHistoryBadge(item, totals))}</div>
+            </div>
+            <div class="history-diff">
+              PTBs: ${totals.ptbMc1.toFixed(1)} - ${totals.ptbMc2.toFixed(1)} · PTS: ${totals.ptsMc1} - ${totals.ptsMc2}
+            </div>
+          </button>
+        `;
+      }
+
+      els.historyList.innerHTML = listHtml;
+
+      const selected = state.history.find((item) => item.id === state.historySelectedId) || state.history[0];
+      if (!selected) return;
+
+      state.historySelectedId = selected.id;
+      const totals = getBattleTotals(selected);
+
+      els.historyDetail.innerHTML = `
+        <div class="detail-stack">
+          <div>
+            <div class="muted" style="font-size:13px">Detalle completo</div>
+            <h4 class="detail-title">${escapeHtml(selected.mc1Name)} vs ${escapeHtml(selected.mc2Name)}</h4>
+          </div>
+
+          <div class="detail-scores">
+            <div class="detail-score-box">
+              <div class="detail-score-label">${escapeHtml(selected.mc1Name)} PTBs</div>
+              <div class="detail-score-value">${totals.ptbMc1.toFixed(1)}</div>
+            </div>
+            <div class="detail-score-box">
+              <div class="detail-score-label">${escapeHtml(selected.mc2Name)} PTBs</div>
+              <div class="detail-score-value">${totals.ptbMc2.toFixed(1)}</div>
+            </div>
+          </div>
+
+          <div class="detail-meta">
+            <div><strong>Resultado técnico:</strong> ${totals.technicalResult}</div>
+            <div><strong>Resultado final:</strong> ${totals.finalLabel}</div>
+            <div><strong>PTS:</strong> ${selected.mc1Name} +${totals.ptsMc1} / ${selected.mc2Name} +${totals.ptsMc2}</div>
+            <div><strong>Jurado:</strong> ${escapeHtml(selected.judgeName)}</div>
+            <div><strong>Jornada:</strong> ${escapeHtml(selected.jornada || "—")}</div>
+            <div><strong>Fecha:</strong> ${formatDate(selected.createdAt)}</div>
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn btn-primary" data-action="load-history" data-id="${selected.id}">Cargar esta batalla</button>
+            <button class="btn btn-secondary" data-action="export-history-battle" data-id="${selected.id}">Exportar batalla</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderStats();
+      renderHomeControls();
+
+      if (els.openStreamBtn) {
+        els.openStreamBtn.disabled = !state.battle;
+      }
+
+      if (state.screen === "voting") {
+        renderVoting();
+      }
+
+      updateStreamWindow();
+    }
+
+    function openHistory() {
+      els.historyModal.classList.add("open");
+      els.historyModal.setAttribute("aria-hidden", "false");
+      if (!state.historySelectedId && state.history[0]) {
+        state.historySelectedId = state.history[0].id;
+      }
+      renderHistory();
+    }
+
+    function closeHistory() {
+      els.historyModal.classList.remove("open");
+      els.historyModal.setAttribute("aria-hidden", "true");
+    }
+
+    function loadBattleFromHistory(id) {
+      const battle = state.history.find((item) => item.id === id);
+      if (!battle) return;
+
+      state.battle = clone(battle);
+      state.currentPhaseIndex = 0;
+      state.autoSavedBattleId = battle.id;
+      persistDraft();
+      closeHistory();
+      setScreen("voting");
+      render();
+      showToast("Batalla cargada.");
+    }
+
+    function clearHistory() {
+      if (!state.history.length) return;
+      const ok = confirm("¿Borrar todo el historial?");
+      if (!ok) return;
+
+      state.history = [];
+      persistHistory();
+      state.historySelectedId = null;
+      renderHistory();
+      renderStats();
+      showToast("Historial borrado.");
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function canvasToDataUrl(canvas) {
+      return canvas.toDataURL("image/png", 1);
+    }
+
+    function roundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCard(ctx, x, y, w, h, r, fill = "rgba(255,255,255,.06)", stroke = "rgba(255,255,255,.12)") {
+      ctx.save();
+      roundedRect(ctx, x, y, w, h, r);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGradientBackground(ctx, w, h) {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#100126");
+      g.addColorStop(.55, "#16012f");
+      g.addColorStop(1, "#0c011c");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const glow1 = ctx.createRadialGradient(w * .5, -40, 0, w * .5, -40, 260);
+      glow1.addColorStop(0, "rgba(193,13,239,.30)");
+      glow1.addColorStop(1, "rgba(193,13,239,0)");
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0, 0, w, h);
+
+      const glow2 = ctx.createRadialGradient(w * .1, h * .3, 0, w * .1, h * .3, 240);
+      glow2.addColorStop(0, "rgba(86,4,140,.30)");
+      glow2.addColorStop(1, "rgba(86,4,140,0)");
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0, 0, w, h);
+
+      const glow3 = ctx.createRadialGradient(w * .95, h * .75, 0, w * .95, h * .75, 240);
+      glow3.addColorStop(0, "rgba(176,22,242,.24)");
+      glow3.addColorStop(1, "rgba(176,22,242,0)");
+      ctx.fillStyle = glow3;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    async function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.referrerPolicy = "no-referrer";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    async function exportBattleImage(battle) {
+      const totals = getBattleTotals(battle);
+      const width = 1400;
+
+      let dynamicHeight = 380;
+      for (const phase of PHASES) dynamicHeight += 210;
+      dynamicHeight += 220;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = dynamicHeight;
+      const ctx = canvas.getContext("2d");
+
+      drawGradientBackground(ctx, canvas.width, canvas.height);
+
+      try {
+        const logo = await loadImage("https://i.ibb.co/mmzPCsq/28e250a2-3457-41e6-af7d-d3ca0fc6a0cf.png");
+        ctx.drawImage(logo, width / 2 - 70, 34, 140, 140);
+      } catch {}
+
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "900 22px Inter, Arial, sans-serif";
+      ctx.fillText("EXILIADOS CUP · REPORTE DE BATALLA", width / 2, 205);
+
+      ctx.font = "900 54px Inter, Arial, sans-serif";
+      ctx.fillText(`${battle.mc1Name} vs ${battle.mc2Name}`, width / 2, 270);
+
+      ctx.font = "700 20px Inter, Arial, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,.7)";
+      ctx.fillText(`Jurado: ${battle.judgeName} · ${battle.jornada || "—"} · ${formatDate(battle.createdAt)}`, width / 2, 305);
+
+      drawCard(ctx, 70, 340, width - 140, 180, 28, "rgba(255,255,255,.06)", "rgba(255,255,255,.12)");
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f2c8ff";
+      ctx.font = "900 16px Inter, Arial, sans-serif";
+      ctx.fillText("RESULTADO FINAL", 100, 375);
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 38px Inter, Arial, sans-serif";
+      const winnerName = totals.finalWinner === "mc1" ? battle.mc1Name : battle.mc2Name;
+      ctx.fillText(winnerName, 100, 425);
+
+      ctx.font = "800 22px Inter, Arial, sans-serif";
+      ctx.fillStyle = "#f5d8ff";
+      ctx.fillText(totals.finalLabel, 100, 460);
+
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.font = "700 18px Inter, Arial, sans-serif";
+      ctx.fillText(`PTBs: ${battle.mc1Name} ${totals.ptbMc1.toFixed(1)} · ${battle.mc2Name} ${totals.ptbMc2.toFixed(1)}`, 100, 495);
+      ctx.fillText(`PTS: ${battle.mc1Name} +${totals.ptsMc1} · ${battle.mc2Name} +${totals.ptsMc2}`, 100, 522);
+
+      let y = 560;
+
+      for (const phase of PHASES) {
+        const p = battle.phases[phase.key];
+        const phaseMc1Compases = sumArray(p.mc1.compases);
+        const phaseMc2Compases = sumArray(p.mc2.compases);
+        const phaseMc1Extra = EXTRA_CATEGORIES.reduce((acc, cat) => acc + (p.mc1.extra[cat] ?? 0), 0);
+        const phaseMc2Extra = EXTRA_CATEGORIES.reduce((acc, cat) => acc + (p.mc2.extra[cat] ?? 0), 0);
+        const phaseMc1Total = phaseMc1Compases + phaseMc1Extra;
+        const phaseMc2Total = phaseMc2Compases + phaseMc2Extra;
+
+        drawCard(ctx, 70, y, width - 140, 190, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.1)");
+
+        ctx.fillStyle = "#efbdff";
+        ctx.font = "900 18px Inter, Arial, sans-serif";
+        ctx.fillText(phase.label.toUpperCase(), 100, y + 30);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 22px Inter, Arial, sans-serif";
+        ctx.fillText(battle.mc1Name, 100, y + 66);
+        ctx.fillText(battle.mc2Name, 700, y + 66);
+
+        ctx.fillStyle = "rgba(255,255,255,.72)";
+        ctx.font = "700 16px Inter, Arial, sans-serif";
+        ctx.fillText(`Compases: ${p.mc1.compases.join(" · ")}`, 100, y + 100);
+        ctx.fillText(`Flow ${p.mc1.extra.Flow} · Skills ${p.mc1.extra.Skills} · Puesta ${p.mc1.extra["Puesta en escena"]}`, 100, y + 128);
+        ctx.fillText(`Total fase PTBs: ${phaseMc1Total.toFixed(1)}`, 100, y + 156);
+
+        ctx.fillText(`Compases: ${p.mc2.compases.join(" · ")}`, 700, y + 100);
+        ctx.fillText(`Flow ${p.mc2.extra.Flow} · Skills ${p.mc2.extra.Skills} · Puesta ${p.mc2.extra["Puesta en escena"]}`, 700, y + 128);
+        ctx.fillText(`Total fase PTBs: ${phaseMc2Total.toFixed(1)}`, 700, y + 156);
+
+        y += 210;
+      }
+
+      drawCard(ctx, 70, y, width - 140, 140, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.1)");
+      ctx.fillStyle = "#f2c8ff";
+      ctx.font = "900 16px Inter, Arial, sans-serif";
+      ctx.fillText("CIERRE", 100, y + 30);
+
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.font = "700 18px Inter, Arial, sans-serif";
+      const closeLines = [
+        `PTBs finales: ${battle.mc1Name} ${totals.ptbMc1.toFixed(1)} · ${battle.mc2Name} ${totals.ptbMc2.toFixed(1)}`,
+        `PTS de jornada: ${battle.mc1Name} +${totals.ptsMc1} · ${battle.mc2Name} +${totals.ptsMc2}`,
+        totals.technicalResult === "RÉPLICA"
+          ? `La batalla fue a réplica y ganó ${totals.finalWinner === "mc1" ? battle.mc1Name : battle.mc2Name}.`
+          : `Ganador directo: ${totals.finalWinner === "mc1" ? battle.mc1Name : battle.mc2Name}.`
+      ];
+
+      ctx.fillText(closeLines[0], 100, y + 62);
+      ctx.fillText(closeLines[1], 100, y + 92);
+      ctx.fillText(closeLines[2], 100, y + 122);
+
+      downloadDataUrl(
+        canvasToDataUrl(canvas),
+        `${sanitizeFileName(battle.mc1Name)}_vs_${sanitizeFileName(battle.mc2Name)}.png`
+      );
+    }
+
+    async function exportHistoryImage(history) {
+      if (!history.length) {
+        showToast("No hay historial para exportar.");
+        return;
+      }
+
+      const width = 1400;
+      const rowHeight = 78;
+      const topArea = 260;
+      const bottomPad = 60;
+      const height = topArea + history.length * rowHeight + bottomPad;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      drawGradientBackground(ctx, canvas.width, canvas.height);
+
+      try {
+        const logo = await loadImage("https://i.ibb.co/mmzPCsq/28e250a2-3457-41e6-af7d-d3ca0fc6a0cf.png");
+        ctx.drawImage(logo, width / 2 - 60, 28, 120, 120);
+      } catch {}
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 22px Inter, Arial, sans-serif";
+      ctx.fillText("EXILIADOS CUP · HISTORIAL DE BATALLAS", width / 2, 188);
+
+      ctx.fillStyle = "rgba(255,255,255,.74)";
+      ctx.font = "700 18px Inter, Arial, sans-serif";
+      ctx.fillText(`Total: ${history.length} batallas exportadas`, width / 2, 218);
+
+      let y = 250;
+
+      history.forEach((battle, i) => {
+        const totals = getBattleTotals(battle);
+
+        drawCard(
+          ctx,
+          70,
+          y,
+          width - 140,
+          58,
+          18,
+          i % 2 === 0 ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.035)",
+          "rgba(255,255,255,.08)"
+        );
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 22px Inter, Arial, sans-serif";
+        ctx.fillText(`${battle.mc1Name} vs ${battle.mc2Name}`, 95, y + 36);
+
+        ctx.fillStyle = "rgba(255,255,255,.74)";
+        ctx.font = "700 16px Inter, Arial, sans-serif";
+        const finalWinnerName = totals.finalWinner === "mc1" ? battle.mc1Name : battle.mc2Name;
+        ctx.fillText(
+          `${battle.jornada || "—"} · ${finalWinnerName} · PTBs ${totals.ptbMc1.toFixed(1)}-${totals.ptbMc2.toFixed(1)} · PTS ${totals.ptsMc1}-${totals.ptsMc2}`,
+          520,
+          y + 36
+        );
+
+        y += rowHeight;
+      });
+
+      downloadDataUrl(canvasToDataUrl(canvas), `historial_exiliados_cup.png`);
+    }
+
+    function sanitizeFileName(value) {
+      return String(value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+    }
+
+    function getCurrentPhase() {
+      if (!state.battle) return PHASES[0];
+      return PHASES[state.currentPhaseIndex] || PHASES[0];
+    }
+
+    function getStreamScoreOptions(mcPhase) {
+      return mcPhase.stage === "compases" ? SCORE_OPTIONS_COMPAS : SCORE_OPTIONS_EXTRA;
+    }
+
+    function buildStreamDots(current, total) {
+      let html = '<div class="stream-dots">';
+      for (let i = 0; i < total; i++) {
+        html += `<span class="stream-dot ${i < current ? "filled" : ""}"></span>`;
+      }
+      html += "</div>";
+      return html;
+    }
+
+    function getStreamSubtext(mcPhase) {
+      const progress = getMcPhaseProgress(mcPhase);
+
+      if (mcPhase.stage === "compases") {
+        return `Compás ${Math.min(progress.current + 1, 6)} de 6`;
+      }
+      if (mcPhase.stage === "done") {
+        return "Fase cerrada";
+      }
+      return mcPhase.stage;
+    }
+
+    function buildStreamButton(value, side, mcPhase) {
+      const className = `score-btn ${mcPhase.stage !== "compases" ? "extra-score " : ""}score-${String(value).replace(".", "_")}`;
+      const action = mcPhase.stage === "compases" ? "compas-score" : "extra-score";
+      const categoryAttr =
+        mcPhase.stage !== "compases" && mcPhase.stage !== "done"
+          ? `data-category="${escapeHtml(mcPhase.stage)}"`
+          : "";
+
+      return `
+        <button
+          class="${className}"
+          data-action="${action}"
+          data-side="${side}"
+          ${categoryAttr}
+          data-value="${value}">
+          ${value}
+        </button>
+      `;
+    }
+
+    function getStreamHtml() {
+      const battle = state.battle;
+
+      if (!battle) {
+        return `
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+            <meta charset="UTF-8" />
+            <title>Modo stream</title>
+            <style>
+              body{
+                margin:0;
+                min-height:100vh;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                background:#100126;
+                color:#fff;
+                font-family:Inter,system-ui,sans-serif;
+              }
+              .empty{
+                padding:20px 24px;
+                border-radius:22px;
+                border:1px solid rgba(255,255,255,.1);
+                background:rgba(255,255,255,.05);
+                font-weight:900;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="empty">No hay batalla activa.</div>
+          </body>
+          </html>
+        `;
+      }
+
+      const phase = getCurrentPhase();
+      const phaseState = battle.phases[phase.key];
+      const mc1 = phaseState.mc1;
+      const mc2 = phaseState.mc2;
+      const mc1Progress = getMcPhaseProgress(mc1);
+      const mc2Progress = getMcPhaseProgress(mc2);
+      const canGoNext = isPhaseDone(battle, phase.key) && state.currentPhaseIndex < PHASES.length - 1;
+
+      return `
+        <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stream · Exiliados Cup</title>
+  <style>
+    :root{
+      --bg:#100126;
+      --bg-2:#180136;
+      --border:rgba(255,255,255,.10);
+      --text:#fff;
+      --muted:rgba(255,255,255,.68);
+      --c1:#B016F2;
+      --c4:#C709EE;
+      --c5:#C10DEF;
+      --ease:220ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      background:transparent;
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+
+    body{
+      padding:10px;
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top, rgba(193,13,239,.18), transparent 28%),
+        linear-gradient(180deg,#100126 0%,#16012f 58%,#0c011c 100%);
+    }
+
+    .stream-shell{
+      width:100%;
+      max-width:1280px;
+      margin:0 auto;
+      padding:12px 14px;
+      border-radius:22px;
+      border:1px solid var(--border);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)),
+        radial-gradient(circle at top, rgba(193,13,239,.12), transparent 45%);
+      box-shadow:0 18px 42px rgba(0,0,0,.28);
+    }
+
+    .stream-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      margin-bottom:10px;
+    }
+
+    .stream-phase{
+      font-size:24px;
+      line-height:1;
+      font-weight:950;
+      letter-spacing:-.04em;
+    }
+
+    .stream-meta{
+      font-size:11px;
+      color:var(--muted);
+      font-weight:800;
+      text-align:right;
+      line-height:1.4;
+    }
+
+    .stream-rows{
+      display:grid;
+      gap:10px;
+    }
+
+    .stream-row{
+      display:grid;
+      grid-template-columns:180px 1fr 48px;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+    }
+
+    .stream-mc-wrap{
+      display:grid;
+      gap:6px;
+      min-width:0;
+    }
+
+    .stream-mc{
+      font-size:32px;
+      line-height:1;
+      font-weight:950;
+      letter-spacing:-.04em;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .stream-subtext{
+      font-size:11px;
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .stream-dots{
+      display:flex;
+      gap:5px;
+    }
+
+    .stream-dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,.16);
+    }
+
+    .stream-dot.filled{
+      background:var(--c4);
+      box-shadow:0 0 10px rgba(193,13,239,.55);
+    }
+
+    .stream-scores{
+      display:grid;
+      grid-template-columns:repeat(9, minmax(0,1fr));
+      gap:6px;
+    }
+
+    .stream-scores.extra{
+      grid-template-columns:repeat(5, minmax(0,1fr));
+    }
+
+    .score-btn{
+      min-height:56px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+      color:#fff;
+      font-size:22px;
+      font-weight:950;
+      cursor:pointer;
+      transition:transform .12s ease, background var(--ease), box-shadow var(--ease), opacity var(--ease);
+    }
+
+    .score-btn:hover{
+      transform:translateY(-1px);
+    }
+
+    .score-0,
+    .score-0_5{
+      background:rgba(255,255,255,.04);
+      color:rgba(255,255,255,.75);
+    }
+
+    .score-1,
+    .score-1_5{
+      background:rgba(255,255,255,.12);
+      color:#ffffff;
+    }
+
+    .score-2,
+    .score-2_5,
+    .score-3{
+      background:rgba(255,80,80,.10);
+      color:#ff6b6b;
+    }
+
+    .score-3_5{
+      background:rgba(255,200,80,.12);
+      color:#ffd166;
+    }
+
+    .score-4{
+      background:rgba(193,13,239,.18);
+      color:#e59bff;
+    }
+
+    .undo-btn{
+      width:48px;
+      height:48px;
+      border-radius:14px;
+      background:rgba(160,0,0,.18);
+      border:1px solid rgba(255,80,80,.22);
+      color:#ffb3b3;
+      font-size:24px;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    .undo-btn:hover{
+      background:rgba(160,0,0,.28);
+      color:#fff;
+    }
+
+    .stream-footer{
+      margin-top:10px;
+      font-size:11px;
+      color:var(--muted);
+      font-weight:800;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .stream-footer-info{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .stream-next-btn{
+      min-height:38px;
+      padding:0 14px;
+      border:1px solid rgba(193,13,239,.32);
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(176,22,242,.95), rgba(193,13,239,.95));
+      color:#fff;
+      font-size:13px;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:0 8px 18px rgba(193,13,239,.24);
+      transition:transform .12s ease, filter .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+
+    .stream-next-btn:hover{
+      transform:translateY(-1px);
+      filter:brightness(1.06);
+      box-shadow:0 10px 22px rgba(193,13,239,.34);
+    }
+
+    .stream-next-btn:active{
+      transform:scale(.98);
+    }
+
+    .stream-next-btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+
+    @media (max-width:1100px){
+      .stream-row{
+        grid-template-columns:1fr;
+      }
+
+      .stream-mc{
+        font-size:28px;
+      }
+
+      .score-btn{
+        min-height:48px;
+        font-size:18px;
+      }
+
+      .undo-btn{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stream-shell">
+    <div class="stream-head">
+      <div class="stream-phase">${escapeHtml(phase.label)}</div>
+      <div class="stream-meta">
+        ${escapeHtml(battle.mc1Name)} vs ${escapeHtml(battle.mc2Name)}<br>
+        Jurado: ${escapeHtml(battle.judgeName)}
+      </div>
+    </div>
+
+    <div class="stream-rows">
+      <div class="stream-row">
+        <div class="stream-mc-wrap">
+          <div class="stream-mc">${escapeHtml(battle.mc1Name)}</div>
+          <div class="stream-subtext">${escapeHtml(getStreamSubtext(mc1))}</div>
+          ${mc1.stage === "compases" ? buildStreamDots(mc1Progress.current, 6) : buildStreamDots(mc1Progress.current, 3)}
+        </div>
+
+        <div class="stream-scores ${mc1.stage !== "compases" ? "extra" : ""}">
+          ${getStreamScoreOptions(mc1).map((value) => buildStreamButton(value, "mc1", mc1)).join("")}
+        </div>
+
+        <button class="undo-btn" data-action="undo-score" data-side="mc1">↺</button>
+      </div>
+
+      <div class="stream-row">
+        <div class="stream-mc-wrap">
+          <div class="stream-mc">${escapeHtml(battle.mc2Name)}</div>
+          <div class="stream-subtext">${escapeHtml(getStreamSubtext(mc2))}</div>
+          ${mc2.stage === "compases" ? buildStreamDots(mc2Progress.current, 6) : buildStreamDots(mc2Progress.current, 3)}
+        </div>
+
+        <div class="stream-scores ${mc2.stage !== "compases" ? "extra" : ""}">
+          ${getStreamScoreOptions(mc2).map((value) => buildStreamButton(value, "mc2", mc2)).join("")}
+        </div>
+
+        <button class="undo-btn" data-action="undo-score" data-side="mc2">↺</button>
+      </div>
+    </div>
+
+    <div class="stream-footer">
+      <div class="stream-footer-info">
+        <span>${escapeHtml(battle.jornada || "—")}</span>
+        <span>${escapeHtml(phase.description)}</span>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button
+          type="button"
+          class="stream-next-btn"
+          data-action="stream-prev-phase"
+          ${state.currentPhaseIndex === 0 ? "disabled" : ""}>
+          ← Anterior
+        </button>
+
+        <button
+          type="button"
+          class="stream-next-btn"
+          data-action="stream-next-phase"
+          ${canGoNext ? "" : "disabled"}>
+          Siguiente →
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function syncFromOpener() {
+        if (window.opener && !window.opener.closed && window.opener.updateStreamWindow) {
+          window.opener.updateStreamWindow();
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action]");
+        if (!target || !window.opener || window.opener.closed) return;
+
+        const action = target.dataset.action;
+
+        if (action === "compas-score") {
+          window.opener.selectCompas(target.dataset.side, Number(target.dataset.value));
+          setTimeout(syncFromOpener, 10);
+          return;
+        }
+
+        if (action === "extra-score") {
+          window.opener.selectExtra(target.dataset.side, target.dataset.category, Number(target.dataset.value));
+          setTimeout(syncFromOpener, 10);
+          return;
+        }
+
+        if (action === "undo-score") {
+          window.opener.undoScore(target.dataset.side);
+          setTimeout(syncFromOpener, 10);
+          return;
+        }
+
+        if (action === "stream-prev-phase") {
+          const opener = window.opener;
+          if (!opener || opener.closed) return;
+
+          const prevBtn = opener.document.getElementById("prevPhaseBtn");
+          if (prevBtn && !prevBtn.disabled) {
+            prevBtn.click();
+            setTimeout(syncFromOpener, 10);
+          }
+          return;
+        }
+
+        if (action === "stream-next-phase") {
+          const opener = window.opener;
+          if (!opener || opener.closed) return;
+
+          const nextBtn = opener.document.getElementById("nextPhaseBtn");
+          if (nextBtn && !nextBtn.disabled) {
+            nextBtn.click();
+            setTimeout(syncFromOpener, 10);
+          }
+          return;
+        }
+      });
+    <\/script>
+  </div>
+</body>
+</html>
+      `;
+    }
+
+    function updateStreamWindow() {
+      if (!streamWindow || streamWindow.closed) return;
+
+      const html = getStreamHtml();
+      streamWindow.document.open();
+      streamWindow.document.write(html);
+      streamWindow.document.close();
+    }
+
+    function openStreamWindow() {
+      if (!state.battle) {
+        showToast("Primero iniciá o continuá una batalla.");
+        return;
+      }
+
+      const features = [
+        "width=1180",
+        "height=250",
+        "left=80",
+        "top=80",
+        "resizable=yes",
+        "scrollbars=no"
+      ].join(",");
+
+      if (!streamWindow || streamWindow.closed) {
+        streamWindow = window.open("", "exiliados_stream_window", features);
+      } else {
+        streamWindow.focus();
+      }
+
+      updateStreamWindow();
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-action]");
+      if (!target) return;
+
+      const action = target.dataset.action;
+
+      if (action === "compas-score") {
+        selectCompas(target.dataset.side, Number(target.dataset.value));
+        return;
+      }
+
+      if (action === "extra-score") {
+        selectExtra(target.dataset.side, target.dataset.category, Number(target.dataset.value));
+        return;
+      }
+
+      if (action === "undo-score") {
+        undoScore(target.dataset.side);
+        return;
+      }
+
+      if (action === "select-history") {
+        state.historySelectedId = target.dataset.id;
+        renderHistory();
+        return;
+      }
+
+      if (action === "load-history") {
+        loadBattleFromHistory(target.dataset.id);
+        return;
+      }
+
+      if (action === "export-history-battle") {
+        const battle = state.history.find((b) => b.id === target.dataset.id);
+        if (battle) exportBattleImage(battle);
+      }
+    });
+
+    $("startBtn")?.addEventListener("click", startBattle);
+    $("continueBtn")?.addEventListener("click", continueBattle);
+    $("openHistoryBtn")?.addEventListener("click", openHistory);
+    $("openStreamBtn")?.addEventListener("click", openStreamWindow);
+    $("closeHistoryBtn")?.addEventListener("click", closeHistory);
+    $("clearHistoryBtn")?.addEventListener("click", clearHistory);
+    $("exportHistoryBtn")?.addEventListener("click", () => exportHistoryImage(state.history));
+
+    $("backHomeBtn")?.addEventListener("click", goHome);
+    $("backHomeAfterBtn")?.addEventListener("click", goHome);
+
+    $("exportBattleFinalBtn")?.addEventListener("click", () => {
+      if (state.battle && isBattleResolved(state.battle)) {
+        exportBattleImage(state.battle);
+      }
+    });
+
+    $("prevPhaseBtn")?.addEventListener("click", () => {
+      state.currentPhaseIndex = Math.max(0, state.currentPhaseIndex - 1);
+      persistDraft();
+      render();
+    });
+
+    $("nextPhaseBtn")?.addEventListener("click", () => {
+      state.currentPhaseIndex = Math.min(PHASES.length - 1, state.currentPhaseIndex + 1);
+      persistDraft();
+      render();
+    });
+
+    $("replicaWinnerMc1Btn")?.addEventListener("click", () => setReplicaWinner("mc1"));
+    $("replicaWinnerMc2Btn")?.addEventListener("click", () => setReplicaWinner("mc2"));
+
+    els.judgeName?.addEventListener("input", updateHomePreview);
+    els.mc1Name?.addEventListener("input", updateHomePreview);
+    els.mc2Name?.addEventListener("input", updateHomePreview);
+    els.jornada?.addEventListener("change", updateHomePreview);
+
+    els.historyModal?.addEventListener("click", (event) => {
+      if (event.target === els.historyModal) closeHistory();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeHistory();
+    });
+
+    window.selectCompas = selectCompas;
+    window.selectExtra = selectExtra;
+    window.undoScore = undoScore;
+    window.updateStreamWindow = updateStreamWindow;
+
+    render();
+    updateHomePreview();
+    renderHomeControls();
+  })();
+</script>
